@@ -1,3 +1,8 @@
+import { useRef } from "react";
+import CoordinateManager from "../coordinateManager/CoordinateManager";
+import { useCenterCoordinate } from "@/context/centerCoordinateContext";
+import { useDisplayRange } from "@/context/displayRangeContext";
+
 export class Aircraft {
   callsign: string;
   position: { x: number; y: number; altitude: number };
@@ -12,7 +17,8 @@ export class Aircraft {
   eta: string; // You may want to change this to a Date object if needed
   label: { x: number; y: number };
   riskLevel: number; // 危険度（0-100）
-  positionHistory: { x: number; y: number; altitude: number }[]; // 軌跡
+  //currentCoordinate: { latitude: number; longitude: number };
+  positionHistory: { lat: number; lon: number; altitude: number }[]; // 軌跡
 
   constructor(
     callsign: string,
@@ -47,18 +53,35 @@ export class Aircraft {
     this.eta = eta;
     this.label = { x: labelX, y: labelY }; // Default label position at (50, 50)
     this.riskLevel = riskLevel;
+    /*
+    this.currentCoordinate = CoordinateManager.calculateGeoCoordinates(
+      position.x,
+      position.y,
+      useRef(useCenterCoordinate()).current,
+      useRef(useDisplayRange()).current
+    );
+*/
+    /*
     this.positionHistory = [
-      { x: position.x, y: position.y, altitude: position.altitude },
+      { lat: this.currentCoordinate.latitude, lon: this.currentCoordinate.longitude, altitude: position.altitude },
+    ];
+*/
+    this.positionHistory = [
+      {
+        lat: this.position.x,
+        lon: this.position.y,
+        altitude: position.altitude,
+      },
     ];
   }
 
   public updateAircraftInfo(newAircraft: Aircraft) {
-    this.position = newAircraft.position;
     this.positionHistory.push({
-      x: this.position.x,
-      y: this.position.y,
+      lat: this.position.x,
+      lon: this.position.y,
       altitude: this.position.altitude,
     }); //　store current locaiton in history with each update
+    this.position = newAircraft.position;
     this.vector = newAircraft.vector;
     this.instructedVector = newAircraft.instructedVector;
     this.eta = newAircraft.eta;
@@ -66,12 +89,12 @@ export class Aircraft {
   }
 
   public updateAircraftLocationInfo(newAircraft: Aircraft) {
-    this.position = newAircraft.position;
     this.positionHistory.push({
-      x: this.position.x,
-      y: this.position.y,
+      lat: this.position.x,
+      lon: this.position.y,
       altitude: this.position.altitude,
     });
+    this.position = newAircraft.position;
     this.vector = newAircraft.vector;
     this.eta = newAircraft.eta;
     this.riskLevel = newAircraft.riskLevel;

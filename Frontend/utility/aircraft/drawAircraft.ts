@@ -156,13 +156,13 @@ class DrawAircraft {
   // 軌跡を描画
   private static drawTrack(
     ctx: CanvasRenderingContext2D,
-    positionHistory: { x: number; y: number }[]
+    positionHistory: { lat: number; lon: number }[]
   ) {
     const radius: number = 1;
 
     for (let position of positionHistory) {
       ctx.beginPath();
-      ctx.arc(position.x, position.y, radius, 0, 2 * Math.PI);
+      ctx.arc(position.lat, position.lon, radius, 0, 2 * Math.PI);
       ctx.fillStyle = "white";
       ctx.fill();
     }
